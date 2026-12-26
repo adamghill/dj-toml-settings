@@ -227,6 +227,18 @@ Unless `base_dir` is passed in, the first directory which has a file with a `[to
 
 All of the TOML files in that directory are loaded, but files in other directories are not.
 
+#### Load a `.env` file
+
+`load_env` adds the variables in a `.env` file to the environment, so that `$env` can use them. It looks in the current directory and its parents up to the directory with `manage.py`.
+
+```python
+# settings.py
+from dj_toml_settings import configure_toml_settings, load_env
+
+load_env()
+configure_toml_settings(data=globals())
+```
+
 ### [nanodjango](https://nanodjango.readthedocs.io) 
 
 ```python
@@ -289,3 +301,8 @@ toml_settings = get_toml_settings(base_dir=base_dir, toml_settings_files=["custo
 
 - [django-pyproject](https://github.com/Ceterai/django-pyproject)
 - [django-settings-toml](https://github.com/maxking/django-settings-toml)
+
+## Credits 🙏
+
+- [poethepoet](https://github.com/nat-n/poethepoet) (adapted `.env` parser)
+- [django-environ](https://github.com/joke2k/django-environ) (adapted database and cache URL parsers)
