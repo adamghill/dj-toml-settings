@@ -1,7 +1,8 @@
 # Changelog
  
-## Unreleased
+## 0.7.0
 
+- `configure_toml_settings` can be called without `data`. It then updates the module in the `DJANGO_SETTINGS_MODULE` environment variable.
 - `configure_toml_settings` finds TOML files next to the settings module, or in the current directory and its parents, when `base_dir` is not passed in.
 
 ## 0.6.0
