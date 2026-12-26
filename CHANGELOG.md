@@ -1,5 +1,9 @@
 # Changelog
  
+## Unreleased
+
+- `configure_toml_settings` finds TOML files next to the settings module (including `settings.toml` for `settings.py`), or in the current directory and its parents, when `base_dir` is not passed in.
+
 ## 0.6.0
 
 - Support integer access for lists using numeric sub-keys (e.g. `[tool.django.TEMPLATES.0]`).
