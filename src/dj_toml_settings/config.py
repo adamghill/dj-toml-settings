@@ -17,42 +17,36 @@ TOML_SETTINGS_FILES = [
 
 
 def _has_settings(path: Path) -> bool:
-    """Whether a TOML file has a `[tool.django]` section. Other tools use `pyproject.toml` and `settings.toml`, too."""
+    """Whether a TOML file has a `[tool.django]` section. Most `pyproject.toml` files don't."""
 
     return path.is_file() and bool(Parser(path).get_data())
 
 
-def _find_toml_files(settings_file: str | None, file_names: list[str] | None = None) -> tuple[Path, list[str]]:
-    """Find the directory to load TOML files from, and the names of the files to load from it.
+def _find_base_dir(settings_file: str | None, file_names: list[str]) -> Path:
+    """Find the directory to load TOML files from.
 
     The first directory which has a file with a `[tool.django]` section is used:
-    1. The directory of the settings module, where `settings.toml` can be used for `settings.py`
+    1. The directory of the settings module
     2. The current directory, and then its parents up to the directory with `manage.py`
 
     Args:
         settings_file: The `__file__` of the settings module
-        file_names: The names of the files to look for; defaults to `TOML_SETTINGS_FILES`
+        file_names: The names of the files to look for
     """
 
-    names = file_names or TOML_SETTINGS_FILES
+    directories = [Path(settings_file).resolve().parent] if settings_file else []
 
-    if settings_file:
-        settings_path = Path(settings_file).resolve()
-        module_names = names if file_names else [*names, f"{settings_path.stem}.toml"]
-
-        if any(_has_settings(settings_path.parent / name) for name in module_names):
-            return settings_path.parent, module_names
-
-    cwd = Path.cwd()
-
-    for directory in [cwd, *cwd.parents]:
-        if any(_has_settings(directory / name) for name in names):
-            return directory, names
+    for directory in [Path.cwd(), *Path.cwd().parents]:
+        directories.append(directory)
 
         if (directory / "manage.py").exists():
             break
 
-    return Path("."), names
+    for directory in directories:
+        if any(_has_settings(directory / name) for name in file_names):
+            return directory
+
+    return Path(".")
 
 
 @typechecked
@@ -86,8 +80,8 @@ def configure_toml_settings(
     if base_dir is None:
         # `data` is usually the `globals()` of the settings module, which includes `__file__`
         settings_file = getattr(module, "__file__", None) if data is None else data.get("__file__")
-        base_dir, toml_settings_files = _find_toml_files(settings_file, toml_settings_files)
-        logger.debug(f"Look for {toml_settings_files} in '{base_dir}'")
+        base_dir = _find_base_dir(settings_file, toml_settings_files or TOML_SETTINGS_FILES)
+        logger.debug(f"Load TOML files from '{base_dir}'")
 
     toml_settings = get_toml_settings(data=data, base_dir=base_dir, toml_settings_files=toml_settings_files)
 
