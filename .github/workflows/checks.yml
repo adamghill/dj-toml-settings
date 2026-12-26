@@ -7,6 +7,9 @@ on:
 jobs:
   pytest:
     runs-on: ubuntu-latest
+    env:
+      # Overrides .python-version, which uv would use for every job
+      UV_PYTHON: ${{ matrix.python-version }}
     strategy:
       matrix:
         python-version:
@@ -14,6 +17,7 @@ jobs:
           - "3.11"
           - "3.12"
           - "3.13"
+          - "3.14"
 
     steps:
       - uses: actions/checkout@v4

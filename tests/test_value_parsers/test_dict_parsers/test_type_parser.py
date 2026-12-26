@@ -97,7 +97,7 @@ def test_path():
     with pytest.raises(ValueError) as e:
         parser.parse(1)
 
-    assert "ValueError: Failed to convert 1 to path: expected str, bytes or os.PathLike object, not int" in e.exconly()
+    assert "ValueError: Failed to convert 1 to path: " in e.exconly()
 
 
 def test_datetime():
