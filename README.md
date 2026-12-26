@@ -222,10 +222,10 @@ configure_toml_settings(data=globals())
 
 Unless `base_dir` is passed in, the first directory which has a file with a `[tool.django]` section is used:
 
-1. The directory of the settings module. `settings.toml` can be used here for `settings.py` (or `production.toml` for `production.py`) in addition to `pyproject.toml` and `django.toml`. This also works when the Django project is installed as a package.
+1. The directory of the settings module. This also works when the Django project is installed as a package.
 2. The current directory, and then its parents up to the directory with `manage.py`.
 
-All of the TOML files in that directory are loaded, but files in other directories are not. `settings.toml` is loaded last, so it overrides the others.
+All of the TOML files in that directory are loaded, but files in other directories are not.
 
 ### [nanodjango](https://nanodjango.readthedocs.io) 
 

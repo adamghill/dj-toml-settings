@@ -33,7 +33,7 @@ def configure(project, **kwargs):
     return data
 
 
-@pytest.mark.parametrize("name", ["settings.toml", "django.toml", "pyproject.toml"])
+@pytest.mark.parametrize("name", ["django.toml", "pyproject.toml"])
 def test_next_to_settings_module(project, name):
     write(project / "config" / name, A=name)
 
@@ -41,23 +41,22 @@ def test_next_to_settings_module(project, name):
 
 
 def test_next_to_settings_module_merges_every_file(project):
-    write(project / "config" / "pyproject.toml", A="pyproject", B="pyproject", C="pyproject")
-    write(project / "config" / "django.toml", B="django", C="django")
-    write(project / "config" / "settings.toml", C="settings")
+    write(project / "config" / "pyproject.toml", A="pyproject", B="pyproject")
+    write(project / "config" / "django.toml", B="django")
 
-    assert configure(project) == {"A": "pyproject", "B": "django", "C": "settings"}
+    assert configure(project) == {"A": "pyproject", "B": "django"}
 
 
 def test_next_to_settings_module_before_current_directory(project, monkeypatch):
-    write(project / "config" / "settings.toml", A="config")
+    write(project / "config" / "django.toml", A="config")
     write(project / "pyproject.toml", A="project", B="project")
     monkeypatch.chdir(project)
 
     assert configure(project) == {"A": "config"}
 
 
-def test_settings_toml_of_another_tool_is_skipped(project, monkeypatch):
-    (project / "config" / "settings.toml").write_text("[default]\nA = 1\n")
+def test_file_without_django_settings_is_skipped(project, monkeypatch):
+    (project / "config" / "pyproject.toml").write_text("[tool.ruff]\nline-length = 120\n")
     write(project / "pyproject.toml", A="project")
     monkeypatch.chdir(project)
 
@@ -90,14 +89,14 @@ def test_parent_directory_stops_at_manage_py(project, monkeypatch):
 
 
 def test_base_dir_turns_off_the_search(project):
-    write(project / "config" / "settings.toml", A="config")
+    write(project / "config" / "django.toml", A="config")
     write(project / "pyproject.toml", A="project")
 
     assert configure(project, base_dir=project) == {"A": "project"}
 
 
 def test_toml_settings_files(project):
-    write(project / "config" / "settings.toml", A="settings")
+    write(project / "config" / "django.toml", A="django")
     write(project / "config" / "custom.toml", A="custom")
 
     assert configure(project, toml_settings_files=["custom.toml"]) == {"A": "custom"}
@@ -118,7 +117,7 @@ def test_settings_module_from_environment(project, monkeypatch):
     (project / "config" / f"{name}.py").write_text(
         "from dj_toml_settings import configure_toml_settings\nconfigure_toml_settings()\n"
     )
-    write(project / "config" / f"{name}.toml", A="config")
+    write(project / "config" / "django.toml", A="config")
     monkeypatch.syspath_prepend(project / "config")
     monkeypatch.setenv("DJANGO_SETTINGS_MODULE", name)
 
