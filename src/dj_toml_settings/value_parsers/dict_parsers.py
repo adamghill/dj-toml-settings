@@ -8,10 +8,10 @@ from typing import Any, ClassVar
 from urllib.parse import parse_qs, urlparse
 
 from dateutil import parser as dateparser
-from dj_typed_settings import parse_cache_url, parse_database_url
 from typeguard import typechecked
 
 from dj_toml_settings.exceptions import InvalidActionError
+from dj_toml_settings.url_parsers import parse_cache_url, parse_database_url
 
 logger = logging.getLogger(__name__)
 

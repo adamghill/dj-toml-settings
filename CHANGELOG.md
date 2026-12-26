@@ -1,5 +1,15 @@
 # Changelog
  
+## Unreleased
+
+- Fix `$cache` and the `cache` type, which raised an `AttributeError` when Django used the cache.
+- Remove the `dj-typed-settings` dependency. `load_env` and the parsers for database and cache URLs are now part of this library.
+
+### Breaking changes
+
+- Remove `fix_types`. Import it from `dj_typed_settings` instead.
+- Database and cache URLs are converted to a `dict` with only the values in the URL. Django uses its defaults for the rest.
+
 ## 0.7.0
 
 - `configure_toml_settings` can be called without `data`. It then updates the module in the `DJANGO_SETTINGS_MODULE` environment variable.

@@ -2,6 +2,8 @@ from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 from urllib.parse import ParseResult
 
+from django.core.cache import CacheHandler
+
 from dj_toml_settings.toml_parser import Parser
 
 
@@ -110,3 +112,17 @@ PORT = { "$int" = { "$env" = "PORT", "$default" = "8000" } }
     toml_file.write_text(toml_content)
     settings = Parser(toml_file).parse_file()
     assert settings["PORT"] == 8000
+
+
+def test_cache_works_with_django(tmp_path):
+    toml_file = tmp_path / "cache.toml"
+    toml_file.write_text("""
+[tool.django]
+CACHES = { default = { "$cache" = "locmemcache://test" } }
+""")
+    caches = CacheHandler(Parser(toml_file).parse_file()["CACHES"])
+
+    caches["default"].set("key", "value")
+
+    assert caches["default"].get("key") == "value"
+    assert caches["default"].default_timeout == 300
