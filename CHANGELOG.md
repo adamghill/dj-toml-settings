@@ -1,6 +1,6 @@
 # Changelog
  
-## Unreleased
+## 0.8.0
 
 - Fix `$cache` and the `cache` type, which raised an `AttributeError` when Django used the cache.
 - Remove the `dj-typed-settings` dependency. `load_env` and the parsers for database and cache URLs are now part of this library.

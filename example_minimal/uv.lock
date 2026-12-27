@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.10"
 
 [[package]]
@@ -16,10 +16,10 @@ wheels = [
 
 [[package]]
 name = "dj-toml-settings"
-version = "0.5.0"
+version = "0.8.0"
 source = { editable = "../" }
 dependencies = [
-    { name = "dj-typed-settings" },
+    { name = "django" },
     { name = "python-dateutil" },
     { name = "tomli", marker = "python_full_version < '3.11'" },
     { name = "typeguard" },
@@ -27,7 +27,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "dj-typed-settings", specifier = ">=0.3.1" },
+    { name = "django", specifier = ">=4.2" },
     { name = "python-dateutil", specifier = ">=2.9.0.post0" },
     { name = "tomli", marker = "python_full_version < '3.11'", specifier = ">=1.1.0" },
     { name = "typeguard", specifier = ">=2" },
@@ -35,10 +35,10 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "mypy", specifier = ">=0" },
     { name = "pytest", specifier = "<9" },
     { name = "pytest-cov", specifier = ">=0" },
     { name = "pytest-django", specifier = ">=0" },
+    { name = "ty", specifier = ">=0" },
     { name = "types-python-dateutil", specifier = ">=0" },
     { name = "types-toml", specifier = ">=0" },
 ]
@@ -56,18 +56,6 @@ dependencies = [
 requires-dist = [
     { name = "dj-toml-settings", editable = "../" },
     { name = "django" },
-]
-
-[[package]]
-name = "dj-typed-settings"
-version = "0.3.1"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "django" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/0d/a0/96403fe78736b538a267aa287be8a44121d35c28126b48c3a7062d7a3214/dj_typed_settings-0.3.1.tar.gz", hash = "sha256:b96a4f6833e71c5ed1fea4ea91e5ea881a89f60792aa9438d9586396db433bf2", size = 117147, upload-time = "2026-02-23T03:47:48.678Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/fa/d6/8d27f339bc07ef0e81cc28d38fc87a37ed179648c869d28b745c57de5d92/dj_typed_settings-0.3.1-py3-none-any.whl", hash = "sha256:b46775d4dff4c7b6741c397a9f4c90f87985e49e36a4f84fb7b8498737f4aeb2", size = 32000, upload-time = "2026-02-23T03:47:47.464Z" },
 ]
 
 [[package]]
