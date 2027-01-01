@@ -1,0 +1,23 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# tooling
+.cache/
+.coverage
+.coverage.*
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+
+# the example projects
+db.sqlite3
+
+# editor and system
+.DS_Store
+.idea/
+.vscode/

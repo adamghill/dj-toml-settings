@@ -85,4 +85,4 @@ def test_parse_cache_url_empty():
         parse_cache_url("   ")
 
     with pytest.raises(AssertionError, match="URL is required"):
-        parse_cache_url(None)  # type: ignore
+        parse_cache_url(None)

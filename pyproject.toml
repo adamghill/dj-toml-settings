@@ -40,6 +40,7 @@ dev = [
     "pytest < 9",
     "pytest-django >= 0",
     "pytest-cov >= 0",
+    "typeguard >= 4",
     "ty >= 0",
     "types-toml >= 0",
     "types-python-dateutil >= 0",
@@ -117,7 +118,9 @@ ban-relative-imports = "all"
 "tests/**/*" = ["PLR2004", "S101", "TID252", "ARG001"]
 
 [tool.pytest.ini_options]
-addopts = "--quiet --failed-first -p no:warnings --no-migrations -m \"not slow\""
+# typeguard checks the types of every call in the tests. It isn't a dependency of the package, because
+# importing it takes more memory than the rest of this library.
+addopts = "--quiet --failed-first -p no:warnings --no-migrations -m \"not slow\" --typeguard-packages=dj_toml_settings"
 testpaths = [
     "tests"
 ]
