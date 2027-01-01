@@ -33,7 +33,6 @@ dependencies = [
     "django>=4.2",
     "python-dateutil>=2.9.0.post0",
     "tomli>=1.1.0; python_version < '3.11'",
-    "typeguard>=2",
 ]
 
 [dependency-groups]

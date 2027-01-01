@@ -1,4 +1,5 @@
-import logging
+import pytest
+from django.core.exceptions import ImproperlyConfigured
 
 from dj_toml_settings.config import get_toml_settings
 
@@ -66,16 +67,11 @@ DEBUG = false
     assert expected == actual
 
 
-def test_invalid_toml(tmp_path, caplog):
-    expected = {}
-
+def test_invalid_toml(tmp_path):
     (tmp_path / "pyproject.toml").write_text("this is not valid TOML")
 
-    with caplog.at_level(logging.ERROR):
-        actual = get_toml_settings(base_dir=tmp_path)
-
-    assert expected == actual
-    assert "Cannot parse TOML at: " in caplog.text
+    with pytest.raises(ImproperlyConfigured, match="Cannot parse TOML at: "):
+        get_toml_settings(base_dir=tmp_path)
 
 
 def test_empty_file(tmp_path):

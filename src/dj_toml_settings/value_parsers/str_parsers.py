@@ -3,8 +3,6 @@ import re
 from pathlib import Path
 from typing import Any
 
-from typeguard import typechecked
-
 from dj_toml_settings.exceptions import InvalidActionError
 
 logger = logging.getLogger(__name__)
@@ -67,7 +65,6 @@ class VariableParser:
         return value
 
 
-@typechecked
 def combine_bookends(original: str, match: re.Match, middle: Any) -> str:
     """Get the beginning of the original string before the match, and the
     end of the string after the match and smush the replaced value in between

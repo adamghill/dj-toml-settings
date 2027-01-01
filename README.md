@@ -112,6 +112,13 @@ EMAIL_HOST_PASSWORD = { "$env" = "SECRET_PASSWORD" }
 SECRET_KEY = { "$env" = "SECRET_KEY", "$default" = "this-is-a-secret" }
 ```
 
+Use `$required` to raise `ImproperlyConfigured` when the variable is missing or empty. Without it or a `$default`, the setting is `None` when the variable is missing.
+
+```toml
+[tool.django.envs.production]
+SECRET_KEY = { "$env" = "SECRET_KEY", "$required" = true }
+```
+
 ### Arrays
 
 Add items to an array by using the `$insert` key.

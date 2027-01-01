@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from dateutil import parser as dateparser
-from typeguard import typechecked
+from django.core.exceptions import ImproperlyConfigured
 
 if sys.version_info >= (3, 11):
     import tomllib
@@ -36,7 +36,6 @@ class Parser:
         self.path = path
         self.data = data or {}
 
-    @typechecked
     def parse_file(self):
         """Parse data from the specified TOML file to use for Django settings.
 
@@ -76,7 +75,6 @@ class Parser:
 
         return self.data
 
-    @typechecked
     def get_data(self) -> dict:
         """Gets the data from the passed-in TOML file."""
 
@@ -87,18 +85,17 @@ class Parser:
                 data = tomllib.load(f)
         except FileNotFoundError:
             logger.warning(f"Cannot find file at: {self.path}")
-        except tomllib.TOMLDecodeError:
-            logger.error(f"Cannot parse TOML at: {self.path}")
+        except (tomllib.TOMLDecodeError, UnicodeDecodeError) as e:
+            raise ImproperlyConfigured(f"Cannot parse TOML at: {self.path}: {e}") from e
 
         return data.get("tool", {}).get("django", {}) or {}
 
-    @typechecked
     def parse_value(self, key: Any, value: Any, key_path: str | None = None) -> Any:
         """Handle special cases for `value`.
 
         Special cases:
         - `dict` keys
-            - `$env`: retrieves an environment variable; optional `default` argument
+            - `$env`: retrieves an environment variable; optional `default` and `required` arguments
             - `$path`: converts string to a `Path`; handles relative path
             - `$insert`: inserts the value to an array; optional `index` argument
             - `$none`: inserts the `None` value
