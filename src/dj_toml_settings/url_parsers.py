@@ -29,7 +29,7 @@ def _without_empty(settings: dict[str, Any]) -> dict[str, Any]:
     return {key: value for key, value in settings.items() if value}
 
 
-def parse_database_url(url: str) -> dict[str, Any]:
+def parse_database_url(url: str | None) -> dict[str, Any]:
     """
     Parse a database URL into a Django configuration dictionary.
 
@@ -99,7 +99,7 @@ def parse_database_url(url: str) -> dict[str, Any]:
     )
 
 
-def parse_cache_url(url: str) -> dict[str, Any]:
+def parse_cache_url(url: str | None) -> dict[str, Any]:
     """
     Parse a cache URL into a Django configuration dictionary.
 

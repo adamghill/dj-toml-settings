@@ -126,4 +126,4 @@ def test_parse_database_url_empty():
         parse_database_url("   ")
 
     with pytest.raises(AssertionError, match="URL is required"):
-        parse_database_url(None)  # type: ignore
+        parse_database_url(None)
