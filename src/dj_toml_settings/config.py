@@ -4,8 +4,6 @@ import os
 from pathlib import Path
 from typing import Any
 
-from typeguard import typechecked
-
 from dj_toml_settings.toml_parser import Parser
 
 logger = logging.getLogger(__name__)
@@ -49,7 +47,6 @@ def _find_base_dir(settings_file: str | None, file_names: list[str]) -> Path:
     return Path(".")
 
 
-@typechecked
 def configure_toml_settings(
     data: dict | None = None, base_dir: Path | None = None, toml_settings_files: list[str] | None = None
 ) -> None:
@@ -92,7 +89,6 @@ def configure_toml_settings(
             setattr(module, k, v)
 
 
-@typechecked
 def get_toml_settings(
     data: dict | None = None, base_dir: Path = Path("."), toml_settings_files: list[str] | None = None
 ) -> dict[str, Any]:

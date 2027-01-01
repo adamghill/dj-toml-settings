@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 from dateutil import parser as dateparser
+from django.core.exceptions import ImproperlyConfigured
 
 from dj_toml_settings.exceptions import InvalidActionError
 from dj_toml_settings.toml_parser import Parser
@@ -285,6 +286,60 @@ SOMETHING = { "$env" = "SOME_VAR", "$default" = "default" }
     actual = Parser(path).parse_file()
 
     assert expected == actual
+
+
+@pytest.mark.parametrize("value", [None, ""])
+def test_env_required_missing(tmp_path, monkeypatch, value):
+    monkeypatch.delenv("SOME_VAR", raising=False)
+
+    if value is not None:
+        monkeypatch.setenv("SOME_VAR", value)
+
+    path = tmp_path / "pyproject.toml"
+    path.write_text("""
+[tool.django.NESTED]
+SOMETHING = { "$env" = "SOME_VAR", "$required" = true }
+""")
+
+    with pytest.raises(ImproperlyConfigured, match="'SOME_VAR' is required"):
+        Parser(path).parse_file()
+
+
+def test_env_required(tmp_path, monkeypatch):
+    monkeypatch.setenv("SOME_VAR", "8000")
+
+    path = tmp_path / "pyproject.toml"
+    path.write_text("""
+[tool.django]
+SOMETHING = { "$env" = "SOME_VAR", "$required" = true, "$type" = "int" }
+""")
+
+    assert Parser(path).parse_file() == {"SOMETHING": 8000}
+
+
+def test_env_not_required(tmp_path, monkeypatch):
+    monkeypatch.delenv("SOME_VAR", raising=False)
+
+    path = tmp_path / "pyproject.toml"
+    path.write_text("""
+[tool.django]
+SOMETHING = { "$env" = "SOME_VAR", "$required" = false }
+""")
+
+    assert Parser(path).parse_file() == {"SOMETHING": None}
+
+
+def test_env_required_in_another_environment(tmp_path, monkeypatch):
+    monkeypatch.delenv("SOME_VAR", raising=False)
+    monkeypatch.setenv("ENVIRONMENT", "development")
+
+    path = tmp_path / "pyproject.toml"
+    path.write_text("""
+[tool.django.envs.production]
+SOMETHING = { "$env" = "SOME_VAR", "$required" = true }
+""")
+
+    assert Parser(path).parse_file() == {}
 
 
 def test_path(tmp_path):
@@ -783,20 +838,15 @@ STATIC_ROOT = "/blob${BASE_DIR}"
     assert expected == actual
 
 
-def test_invalid_toml(tmp_path, caplog):
+@pytest.mark.parametrize("content", [b"[", b"[tool.django]\nDEBUG = tru", b"\xff"])
+def test_invalid_toml(tmp_path, content):
     path = tmp_path / "pyproject.toml"
-    path.write_text("[")
+    path.write_bytes(content)
 
-    expected = "Cannot parse TOML at: "
-
-    with caplog.at_level(logging.ERROR):
+    with pytest.raises(ImproperlyConfigured) as e:
         Parser(path).parse_file()
 
-        # Check that an error was logged
-        assert len(caplog.records) == 1
-        actual = caplog.records[0]
-
-        assert expected in str(actual.msg)
+    assert f"Cannot parse TOML at: {path}" in str(e.value)
 
 
 def test_missing_file(caplog):

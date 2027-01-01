@@ -1,5 +1,14 @@
 # Changelog
  
+## Unreleased
+
+- Add `$required` for `$env`, which raises `ImproperlyConfigured` when the variable is missing or empty.
+- Remove the `typeguard` dependency, so that Django starts faster and uses less memory.
+
+### Breaking changes
+
+- A TOML file with a syntax error raises `ImproperlyConfigured`. It used to be logged, and its settings were missing.
+
 ## 0.8.0
 
 - Fix `$cache` and the `cache` type, which raised an `AttributeError` when Django used the cache.

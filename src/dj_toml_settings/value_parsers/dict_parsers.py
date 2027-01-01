@@ -8,7 +8,7 @@ from typing import Any, ClassVar
 from urllib.parse import parse_qs, urlparse
 
 from dateutil import parser as dateparser
-from typeguard import typechecked
+from django.core.exceptions import ImproperlyConfigured
 
 from dj_toml_settings.exceptions import InvalidActionError
 from dj_toml_settings.url_parsers import parse_cache_url, parse_database_url
@@ -47,7 +47,6 @@ class DictParser:
     def match(self) -> bool:
         return self.key in self.value
 
-    @typechecked
     def add_prefix_to_key(self, key: str) -> str:
         """Gets the key for the special operator."""
 
@@ -67,6 +66,10 @@ class EnvParser(DictParser):
         env_value = self.value[self.key]
         value = os.getenv(env_value, default_value)
 
+        # An empty variable is usually one that someone forgot to fill in
+        if self.value.get(self.add_prefix_to_key("required")) and value in (None, ""):
+            raise ImproperlyConfigured(f"The environment variable '{env_value}' is required")
+
         return value
 
 
@@ -83,7 +86,6 @@ class PathParser(DictParser):
 
         return value
 
-    @typechecked
     def resolve_file_name(self) -> Path:
         """Parse a path string relative to a base path.
 
