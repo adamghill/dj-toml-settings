@@ -1,6 +1,6 @@
 # Changelog
  
-## Unreleased
+## 0.9.0
 
 - Add `$required` for `$env`, which raises `ImproperlyConfigured` when the variable is missing or empty.
 - Remove the `typeguard` dependency, so that Django starts faster and uses less memory.
